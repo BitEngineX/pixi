@@ -4,66 +4,51 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    name: Python ${{ matrix.python-version }}
+  lint:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
-
+        os: [ubuntu-24.04]
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+          - os: macos-latest
+            python: "3.12"
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.python }}
+      # A normal (not editable) install, so a module missing from the package fails the tests.
+      - run: python -m pip install ".[dev]"
+      - run: pytest
+      - run: pixi --version
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e .
-
-      - name: Syntax check
-        run: |
-          python -m py_compile main.py pixi.py
-
-      - name: CLI smoke test
-        env:
-          PIXI_DATA_DIR: /tmp/pixi-ci-data
-        run: |
-          mkdir -p /tmp/pixi-ci-data
-          cp examples/sample_tasks.json /tmp/pixi-ci-data/tasks.json
-          pixi --help
-          pixi list
-          pixi stats
-          pixi report || true
-
-      - name: TUI import check
-        env:
-          PIXI_DATA_DIR: /tmp/pixi-ci-data
-        run: |
-          python -c "import main; print('TUI imports OK')"
-
-  lint:
-    name: Lint (ruff)
-    runs-on: ubuntu-latest
+  oldest-textual:
+    name: test (oldest supported Textual)
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-
-      - name: Install ruff
-        run: pip install ruff
-
-      - name: Run ruff (syntax-level checks)
-        run: ruff check main.py pixi.py --select E9,F63,F7,F82,F401 --exit-zero
+          python-version: "3.9"
+      - run: python -m pip install ".[dev]" "textual==0.60.0"
+      - run: pytest

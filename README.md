@@ -1,193 +1,145 @@
-<div align="center">
+# Pixi
 
-# ⬛ Pixi
+An Eisenhower Matrix task manager for the terminal, with a daily score. It has a full-screen interface built with [Textual](https://textual.textualize.io/) and a command line for quick capture and scripts.
 
-### A keyboard-driven Eisenhower Matrix task manager for your terminal
-
-*Manage tasks. Prioritize ruthlessly. Score your day.*
-
-[![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/BitEngineX/pixi/actions)
-[![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Textual](https://img.shields.io/badge/Built%20with-Textual-4B0082)](https://textual.textualize.io/)
+[![CI](https://github.com/BitEngineX/pixi/actions/workflows/ci.yml/badge.svg)](https://github.com/BitEngineX/pixi/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Docs FA](https://img.shields.io/badge/راهنما-فارسی-teal?logo=readme&logoColor=white)](docs/tutorial-fa.md)
 
-**English** | [🌊 فارسی](docs/tutorial-fa.md)
+English | [فارسی](docs/tutorial-fa.md)
 
-</div>
+![Pixi dashboard: task tree, the four quadrants and the todo list](docs/images/screenshot-dashboard.png)
 
----
+## How it works
 
-<div align="center">
-<img src="docs/images/screenshot-dashboard.png" alt="Pixi TUI Dashboard" width="100%">
-</div>
+Every task goes into one of four quadrants by importance and urgency. When you complete a task, Pixi asks for a `value`: how big the task was. The points depend on the quadrant:
 
-## ✨ Why Pixi?
+| Quadrant | Meaning | Points | With value 2 |
+|----------|---------|--------|--------------|
+| Q1 | Important and urgent | 600 ÷ value | +300 |
+| Q2 | Important, not urgent | 350 × value | +700 |
+| Q3 | Not important, urgent | 0 | 0 |
+| Q4 | Neither | −150 × value | −300 |
 
-Most to-do apps ask *"what do you need to do?"* — Pixi asks *"what matters?"*
+Q1 divides by the value, so a small urgent task scores more than a big one. Two more rules:
 
-Pixi implements the **Eisenhower Matrix** as a fast, keyboard-driven terminal app: every task is triaged into one of four quadrants by **Importance × Urgency**, and a built-in **gamified scoring system** pressures you to do what actually matters — and *punishes* you for wasting the day. It ships as both an **interactive TUI** (built with [Textual](https://textual.textualize.io/)) for daily driving and a **scriptable CLI** for quick capture and automation.
+- Q2 earns half while any Q1 task is open.
+- The Q4 penalty doubles while any Q1, Q2 or Q3 task is open.
 
-## 🚀 Features
+The day's total has no limit and can go below zero. When the date changes, the total is saved to the report (`pixi report`) and starts again at 0.
 
-- 🌳 **Nested task tree** — folders and tasks, with live fuzzy search
-- 🎯 **Eisenhower Matrix view** — drag tasks across Q1–Q4 with a single keypress, reorder priorities with `←`/`→`
-- 📋 **Prioritized todo list** — auto-sorted across all quadrants, one place to work from
-- ⭐ **Gamified daily scoring** — rewards for Q1/Q2, zero for busywork, *negative* points for Q4 slacking
-- 🌙 **Automatic day rollover** — scores are archived to a report log at midnight; every day starts fresh at 0
-- 💻 **Dual interface** — full TUI dashboard **plus** a scriptable CLI (`add`, `list`, `move`, `complete`, `stats`, …)
-- 🗂️ **Reports & activity logs** — daily score history and a 500-entry activity trail
-- 📦 **Zero-config data** — plain JSON files next to the code (or anywhere via `PIXI_DATA_DIR`)
+## Install
 
-## 🧠 The Scoring System
-
-Pixi isn't just a checklist — it's a *behavior engine*. Each quadrant has a base score (**NQ**), and completing a task asks for a `value` (how big/valuable the task was):
-
-| Quadrant | Meaning | Formula | Example (`value = 2`) |
-|----------|---------|---------|-----------------------|
-| 🔴 **Q1** | Important & Urgent | `600 ÷ value` | **+300.00** |
-| 🟡 **Q2** | Important, Not Urgent | `value × 350` | **+700.00** |
-| 🟠 **Q3** | Not Important, Urgent | `0` (it's someone else's priority) | **0.00** |
-| ⚪ **Q4** | Not Important, Not Urgent | `value × (−150)` | **−300.00** |
-
-**Dynamic pressure rules:**
-
-- Doing Q2 tasks while Q1 tasks are still pending earns only **half** points — handle the fire first.
-- Doing Q4 tasks while *anything* meaningful is pending **doubles the penalty**.
-- The daily score is **uncapped in both directions** — a lazy Q4 marathon can push you deep into negative territory. Shame is a feature. 😄
-
-At the end of each day the score is locked into `daily_scores.log`, so you can watch your productivity trend over time with `pixi report`.
-
-## 📦 Installation
-
-**Requirements:** Python **3.9+**
+You need Python 3.9 or newer. With [pipx](https://pipx.pypa.io/):
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/BitEngineX/pixi.git
-cd pixi
-
-# 2. Install (editable, exposes the `pixi` command)
-pip install -e .
-
-# 3. Launch the TUI 🎉
+pipx install git+https://github.com/BitEngineX/pixi.git
 pixi gui
 ```
 
-Or without installing, run straight from the repo:
+Or in a virtual environment:
 
 ```bash
-pip install -r requirements.txt
-python pixi.py stats      # CLI
-python main.py            # TUI
+git clone https://github.com/BitEngineX/pixi.git
+cd pixi
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install .
+pixi gui
 ```
 
-> 💡 **Portable data:** set `PIXI_DATA_DIR=/path/to/dir` to store your tasks/scores anywhere (e.g. a synced folder).
+[prefix.dev](https://pixi.sh) makes a package manager that is also called `pixi`. If you have both, use `pixi-matrix`, which this package installs as a second name for the same command.
 
-## ⌨️ TUI Keybindings
+## Terminal UI
 
-| Key | Action | Key | Action |
-|-----|--------|-----|--------|
-| `n` | New task | `c` | Complete task (score it) |
-| `f` | New folder | `s` | Assign / change quadrant |
-| `r` | Rename | `←` / `→` | Reorder priority in quadrant |
-| `d` | Delete | `e` / `w` | Expand / collapse all |
-| `q` | Quit & save | *click* | Select any node |
+`pixi gui` opens the dashboard shown above. The first start creates a few sample tasks. Each key acts on the highlighted item.
 
-New tasks land in the **Inbox** (no quadrant) — press `s` on a task to triage it into Q1–Q4. Completing a task with `c` walks you through the scoring dialog automatically.
+| Key | Action |
+|-----|--------|
+| `n` | New task in the highlighted folder |
+| `f` | New folder |
+| `r` | Rename |
+| `d` | Delete (asks first) |
+| `s` | Set or change the quadrant |
+| `c` | Complete the task and score it |
+| `←` `→` | In a matrix list: move the task up or down. In the tree: close or open a folder |
+| `e` `w` | Open or close all folders |
+| `q` | Quit |
 
-## 💻 CLI Usage
+A new task has no quadrant. Press `s` on it, or press Enter on it in the tree.
 
-```text
-pixi add <task> [--folder <folder>]     Add task to folder
-pixi list [--inbox]                      List all tasks
-pixi complete <task-id> [--value <num>]  Complete a task (with score)
-pixi move <task-id> <quadrant>           Move task to Q1/Q2/Q3/Q4
-pixi delete <task-id>                    Delete task permanently
-pixi report [--date <YYYY-MM-DD>]        Show daily scores
-pixi log [--limit <num>]                 Show activity logs
-pixi stats                               Show matrix statistics
-pixi gui                                 Launch interactive TUI
-```
-
-**A quick tour:**
+## Command line
 
 ```console
-$ pixi add "Ship the quarterly report" --folder Work
-✅ Task 'Ship the quarterly report' added
-   UID: a1b2c3d4-0002-4000-8000-000000000002
-
-$ pixi move a1b2c3d4-0002-4000-8000-000000000002 Q1
+$ pixi add "Ship the quarterly report"
+✅ Task 'Ship the quarterly report' added to Inbox
+   UID: 869956bf-15ad-4cab-a849-1ecc39b9aa6b
+$ pixi move 869956bf q1
 ✅ Task moved to Q1
-
-$ pixi complete a1b2c3d4-0002-4000-8000-000000000002 --value 2
+$ pixi complete 869956bf --value 2
 ✅ Task completed!
    Added score: 300.00
    Daily score: 300.00
-
-$ pixi stats
-
-==================================================
-📊 Eisenhower Matrix Statistics
-==================================================
-🔴 Q1 (Important & Urgent):         3 tasks
-🟡 Q2 (Important & Not Urgent):     4 tasks
-🟠 Q3 (Not Important & Urgent):     2 tasks
-⚪ Q4 (Not Important & Not Urgent): 2 tasks
-📥 Inbox (No quadrant):             1 tasks
-✅ Completed:                       0 tasks
---------------------------------------------------
-⭐ Today's Score: 300.00
-==================================================
 ```
 
-## 🗃️ Data & Storage
+A task ID can be shortened to any prefix that matches only one task.
 
-Pixi keeps everything in plain, human-readable JSON — no database, no lock-in:
+| Command | What it does |
+|---------|--------------|
+| `pixi add NAME [--folder FOLDER]` | Add a task. Without `--folder` it goes to `Inbox`, which is created if needed |
+| `pixi list [--inbox]` | List everything, or only open tasks without a quadrant |
+| `pixi move ID Q1` | Put a task in a quadrant |
+| `pixi complete ID [--value N]` | Complete and score a task (value defaults to 1) |
+| `pixi delete ID` | Delete a task, or a folder with everything in it |
+| `pixi stats` | Open tasks per quadrant and today's score |
+| `pixi report [--date YYYY-MM-DD]` | Score of past days |
+| `pixi log [--limit N]` | Recent activity |
+| `pixi gui` | Open the terminal UI |
 
-| File | Purpose |
+## Your data
+
+Pixi stores plain UTF-8 files and never sends anything anywhere:
+
+| File | Content |
 |------|---------|
-| `tasks.json` | Your full task tree (folders, tasks, quadrants, priorities) |
-| `daily_state.json` | Today's live score |
-| `daily_scores.log` | Archived score per day |
-| `logs.json` | Last 500 activity entries |
+| `tasks.json` | Folders and tasks |
+| `daily_state.json` | Today's score |
+| `daily_scores.log` | One line per past day |
+| `logs.json` | The last 500 actions |
 
-By default these live next to the source code (they are **gitignored** — your data never gets committed). Point `PIXI_DATA_DIR` anywhere else to relocate them. A ready-made `examples/sample_tasks.json` is included if you want to try Pixi with demo data:
+They are in:
+
+- Linux: `~/.local/share/pixi` (or `$XDG_DATA_HOME/pixi`)
+- macOS: `~/Library/Application Support/pixi`
+- Windows: `%APPDATA%\pixi`
+
+Set `PIXI_DATA_DIR` to use another folder, for example one you sync between computers. If you used Pixi 1.0 and have a `tasks.json` next to the code, Pixi keeps using it.
+
+To try Pixi with more sample data without touching your own:
 
 ```bash
-export PIXI_DATA_DIR=/tmp/pixi-demo
-mkdir -p "$PIXI_DATA_DIR"
-cp examples/sample_tasks.json "$PIXI_DATA_DIR/tasks.json"
-pixi gui
+mkdir /tmp/pixi-demo
+cp examples/sample_tasks.json /tmp/pixi-demo/tasks.json
+PIXI_DATA_DIR=/tmp/pixi-demo pixi gui
 ```
 
-## 📁 Project Structure
+## Known limits
 
-```text
-pixi/
-├── main.py                  # Interactive TUI (Textual dashboard)
-├── pixi.py                  # CLI entry point
-├── pyproject.toml           # Packaging (pip install -e .)
-├── requirements.txt
-├── examples/
-│   └── sample_tasks.json    # Demo data to play with
-├── docs/
-│   ├── tutorial-fa.md       # 🌊 Full Persian tutorial
-│   └── images/              # Screenshots
-└── .github/workflows/ci.yml # CI: 5 Python versions + lint
+- Close the terminal UI before changing tasks from the command line. The UI does not reload `tasks.json`, so its next save overwrites those changes.
+- The score is only as honest as the values you type.
+- Search opens the folders that contain a match. It does not hide the other tasks.
+- Delete has no undo.
+- Not on PyPI yet.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+ruff check .
 ```
 
+The code is in `pixi_matrix/`: `scoring.py` (the rules above), `storage.py` (files), `tasks.py` (the task tree), `cli.py` and `tui.py`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 🤝 Contributing
+## License
 
-Issues and pull requests are welcome! For big changes, open an issue first to discuss what you'd like to change. Keep it keyboard-friendly. 🙌
-
-## 📄 License
-
-Distributed under the **MIT License** — see [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-<sub>Built with ❤️ and <a href="https://textual.textualize.io/">Textual</a> — because your terminal deserves a great task manager.</sub>
-</div>
+[MIT](LICENSE)
