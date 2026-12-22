@@ -3,6 +3,8 @@ tasks.json
 daily_state.json
 logs.json
 daily_scores.log
+*.json.tmp
+*.json.bak
 
 # --- Python ---
 __pycache__/
