@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pixi-matrix"
-version = "1.0.0"
-description = "Keyboard-driven Eisenhower Matrix task manager for the terminal — with a gamified daily scoring system (CLI + TUI)."
+dynamic = ["version"]
+description = "Eisenhower Matrix task manager for the terminal with a daily score (TUI and CLI)."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -23,7 +23,7 @@ keywords = [
     "todo",
 ]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: End Users/Desktop",
@@ -35,6 +35,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Office/Business :: Scheduling",
     "Topic :: Utilities",
 ]
@@ -44,11 +45,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "pytest>=8",
     "ruff>=0.4.0",
 ]
 
 [project.scripts]
-pixi = "pixi:main"
+pixi = "pixi_matrix.cli:main"
+# Same command under a second name: prefix.dev also ships a tool called "pixi".
+pixi-matrix = "pixi_matrix.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/BitEngineX/pixi"
@@ -56,8 +60,17 @@ Repository = "https://github.com/BitEngineX/pixi"
 Issues = "https://github.com/BitEngineX/pixi/issues"
 
 [tool.setuptools]
-py-modules = ["pixi"]
+packages = ["pixi_matrix"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pixi_matrix.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
 target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
